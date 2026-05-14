@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Devils - OSM Kingdom</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Cairo:wght@400;700;900&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #cc0000;
+    --dark-red: #7a0000;
+    --blood: #3d0000;
+    --black: #050505;
+    --gray: #1a1a1a;
+    --gold: #ffd700;
+    --silver: #c0c0c0;
+    --smoke: rgba(200,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--black);
+    font-family: 'Cairo', sans-serif;
+    color: #eee;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(120,0,0,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(80,0,0,0.2) 0%, transparent 40%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,0,0,0.015) 2px,
+        rgba(255,0,0,0.015) 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Blood drip animation */
+  @keyframes drip {
+    0% { height: 0; opacity: 0; }
+    30% { opacity: 1; }
+    100% { height: 120px; opacity: 0.6; }
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; text-shadow: 0 0 20px #ff0000, 0 0 40px #cc0000, 0 0 80px #7a0000; }
+    50% { opacity: 0.85; text-shadow: 0 0 10px #ff0000, 0 0 20px #cc0000; }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(204,0,0,0.4), inset 0 0 20px rgba(204,0,0,0.05); }
+    50% { box-shadow: 0 0 50px rgba(204,0,0,0.8), inset 0 0 30px rgba(204,0,0,0.1); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-1deg); }
+    75% { transform: rotate(1deg); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bloodDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    100% { transform: scaleY(1); transform-origin: top; }
+  }
+
+  /* === HEADER === */
+  header {
+    position: relative;
+    text-align: center;
+    padding: 60px 20px 80px;
+    background: linear-gradient(180deg, #0a0000 0%, #1a0000 50%, #000 100%);
+    border-bottom: 3px solid var(--dark-red);
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .blood-drips {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .drip {
+    width: 6px;
+    background: linear-gradient(180deg, #cc0000, #7a0000, #3d0000);
+    border-radius: 0 0 50% 50%;
+    animation: drip 3s ease-in-out infinite;
+  }
+
+  .drip:nth-child(1) { animation-delay: 0s; height: 60px; }
+  .drip:nth-child(2) { animation-delay: 0.5s; height: 90px; }
+  .drip:nth-child(3) { animation-delay: 1s; height: 50px; }
+  .drip:nth-child(4) { animation-delay: 1.5s; height: 110px; }
+  .drip:nth-child(5) { animation-delay: 0.3s; height: 70px; }
+  .drip:nth-child(6) { animation-delay: 0.8s; height: 85px; }
+  .drip:nth-child(7) { animation-delay: 1.2s; height: 55px; }
+  .drip:nth-child(8) { animation-delay: 0.6s; height: 95px; }
+
+  .skull-icon {
+    font-size: 80px;
+    display: block;
+    animation: float 3s ease-in-out infinite, shake 5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #ff0000);
+    margin-bottom: 10px;
+  }
+
+  .main-title {
+    font-family: 'Creepster', cursive;
+    font-size: clamp(60px, 12vw, 120px);
+    color: var(--red);
+    animation: flicker 2s infinite;
+    letter-spacing: 8px;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+  }
+
+  .main-title::after {
+    content: 'RED DEVILS';
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,0,0,0.3);
+    filter: blur(8px);
+    z-index: -1;
+  }
+
+  .subtitle {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(14px, 3vw, 22px);
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-top: 10px;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+  }
+
+  .devil-emoji-row {
+    font-size: 30px;
+    margin-top: 15px;
+    animation: pulse-glow 2s infinite;
+  }
+
+  /* === SECTIONS === */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section {
+    background: linear-gradient(135deg, #0d0000 0%, #1a0000 50%, #0d0000 100%);
+    border: 1px solid var(--dark-red);
+    border-radius: 4px;
+    margin-bottom: 40px;
+    overflow: hidden;
+    animation: slideIn 0.6s ease both, pulse-glow 4s infinite;
+    position: relative;
+  }
+
+  .section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), var(--gold), var(--red), transparent);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px 25px;
+    background: linear-gradient(90deg, rgba(120,0,0,0.6), transparent);
+    border-bottom: 1px solid rgba(204,0,0,0.3);
+  }
+
+  .section-icon {
+    font-size: 36px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+
+  .section-title {
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 15px rgba(255,215,0,0.4);
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .section-body {
+    padding: 25px;
+  }
+
+  /* Winners list */
+  .winner-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    background: rgba(204,0,0,0.08);
+    border-right: 4px solid var(--red);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .winner-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(204,0,0,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .winner-item:hover::before { opacity: 1; }
+  .winner-item:hover { transform: translateX(-5px); border-right-color: var(--gold); }
+
+  .winner-rank {
+    font-size: 28px;
+  }
+
+  .winner-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    flex: 1;
+  }
+
+  .winner-badge {
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    color: var(--gold);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* TBD text */
+  .tbd {
+    text-align: center;
+    padding: 30px;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 3px;
+    border: 2px dashed rgba(204,0,0,0.3);
+    border-radius: 4px;
+  }
+
+  /* Tournament image */
+  .tournament-img-wrap {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .tournament-img-wrap img {
+    height: 80px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .emoji-badge {
+    font-size: 70px;
+    display: block;
+    text-align: center;
+    margin-bottom: 15px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,215,0,0.6));
+  }
+
+  /* Golden ball special */
+  .golden-ball-section .section-body {
+    background: radial-gradient(ellipse at center, rgba(255,215,0,0.05) 0%, transparent 70%);
+  }
+
+  .golden-ball-display {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .golden-ball-icon {
+    font-size: 80px;
+    display: block;
+    animation: float 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px gold);
+  }
+
+  /* Rules sections */
+  .rules-text {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(204,0,0,0.2);
+    border-radius: 4px;
+    padding: 20px 25px;
+    line-height: 2;
+    font-size: 15px;
+    color: #ddd;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .rules-text strong {
+    color: var(--red);
+  }
+
+  /* WhatsApp CTA */
+  .join-section {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(180deg, #000 0%, #0a0000 50%, #000 100%);
+    border-top: 3px solid var(--dark-red);
+    position: relative;
+    z-index: 1;
+  }
+
+  .join-title {
+    font-family: 'Creepster', cursive;
+    font-size: clamp(28px, 6vw, 50px);
+    color: var(--red);
+    animation: flicker 2s infinite;
+    margin-bottom: 15px;
+  }
+
+  .join-subtitle {
+    font-size: 18px;
+    color: #aaa;
+    margin-bottom: 30px;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #128c7e, #25d366);
+    color: white;
+    text-decoration: none;
+    padding: 18px 40px;
+    border-radius: 50px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 30px rgba(37,211,102,0.4);
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .whatsapp-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 60px rgba(37,211,102,0.7);
+  }
+
+  .whatsapp-icon { font-size: 28px; }
+
+  /* Section delays */
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.3s; }
+  .section:nth-child(4) { animation-delay: 0.4s; }
+  .section:nth-child(5) { animation-delay: 0.5s; }
+  .section:nth-child(6) { animation-delay: 0.6s; }
+  .section:nth-child(7) { animation-delay: 0.7s; }
+
+  /* Fire particles */
+  .fire-bar {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 5px;
+    padding: 10px;
+    background: rgba(0,0,0,0.5);
+    border-bottom: 1px solid rgba(204,0,0,0.2);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0000; }
+  ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .main-title { font-size: 55px; letter-spacing: 4px; }
+    .winner-item { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="blood-drips">
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+    <div class="drip"></div>
+  </div>
+
+  <span class="skull-icon">💀</span>
+  <h1 class="main-title">RED DEVILS</h1>
+  <p class="subtitle">⚔️ مملكة الأساطير · OSM ⚔️</p>
+  <div class="devil-emoji-row">😈 🔥 👹 🔥 😈</div>
+</header>
+
+<div class="fire-bar">🔥💀🩸👹🩸💀🔥</div>
+
+<div class="container">
+
+  <!-- SECTION 1: بطولات -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🏆</span>
+      <h2 class="section-title">الفائزون في البطولات</h2>
+    </div>
+    <div class="section-body">
+      <div class="winner-item">
+        <span class="winner-rank">😈</span>
+        <span class="winner-name">ابازار</span>
+        <span class="winner-badge">🏆 بطولة ١</span>
+      </div>
+      <div class="winner-item">
+        <span class="winner-rank">🔥</span>
+        <span class="winner-name">كريم بدر</span>
+        <span class="winner-badge">🏆 بطولة ١</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: كوبا أمريكا -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🌎</span>
+      <h2 class="section-title">الفائزون بكوبا أمريكا</h2>
+    </div>
+    <div class="section-body">
+      <div class="tournament-img-wrap">
+        <img 
+          src="https://upload.wikimedia.org/wikipedia/en/thumb/0/08/Copa_Am%C3%A9rica_logo.svg/800px-Copa_Am%C3%A9rica_logo.svg.png" 
+          alt="كوبا أمريكا"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+        >
+        <span style="display:none; font-size:60px;">🌎🏆</span>
+      </div>
+      <div class="tbd">⏳ لم يتم التحديد بعد ⏳</div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: دوري أبطال أفريقيا -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🌍</span>
+      <h2 class="section-title">الفائزون بدوري أبطال أفريقيا</h2>
+    </div>
+    <div class="section-body">
+      <span class="emoji-badge">🌍⭐🏆</span>
+      <div class="tbd">⏳ لم يتم التحديد بعد ⏳</div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: دوري أبطال أوروبا -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⭐</span>
+      <h2 class="section-title">الفائزون بدوري أبطال أوروبا</h2>
+    </div>
+    <div class="section-body">
+      <div class="tournament-img-wrap">
+        <img 
+          src="https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/UEFA_Champions_League_logo_2.svg/800px-UEFA_Champions_League_logo_2.svg.png" 
+          alt="دوري أبطال أوروبا"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block'"
+        >
+        <span style="display:none; font-size:60px;">⭐🏆</span>
+      </div>
+      <div class="tbd">⏳ لم يتم التحديد بعد ⏳</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: الكرة الذهبية -->
+  <div class="section golden-ball-section">
+    <div class="section-header">
+      <span class="section-icon">⚽</span>
+      <h2 class="section-title">الفائزون بالكرة الذهبية</h2>
+    </div>
+    <div class="section-body">
+      <div class="golden-ball-display">
+        <span class="golden-ball-icon">🏅</span>
+      </div>
+      <div class="tbd">⏳ لم يتم التحديد بعد ⏳</div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: قوانين المملكة -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">📜</span>
+      <h2 class="section-title">قوانين المملكة</h2>
+    </div>
+    <div class="section-body">
+      <div class="rules-text">🚨📢 قانون جديد في جروب Red Devils 📢🚨
+من أجل الحفاظ علي بيئة رياضية محترمة و ممتعة للجميع ❤️⚽
+
+🚫 أي عضو هيشتم أو يتجاوز في الكلام = طرد نهائي لمدة شهر علي الأقل ❌
+
+احنا هنا علشان المتعة و المنافسة و الحماس 🔥
+مش علشان المشاكل أو قلة الاحترام 👌
+
+و كمان الجروب هيتفتح يوميًا لمدة ٥ ساعات أو أكتر 🕒🔥
+يعني وقت كفاية للعب و التحديات و البطولات 😈🏆
+
+الاحترام أولًا ❤️
+و اللي عايز يكسب… يكسب بأخلاقه قبل لعبه 💪🔥
+
+Red Devils ❤️</div>
+    </div>
+  </div>
+
+  <!-- SECTION 7: قوانين بطولات المملكة -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⚔️</span>
+      <h2 class="section-title">قوانين بطولات مملكة Red Devils</h2>
+    </div>
+    <div class="section-body">
+      <div class="rules-text">🚨🔥 Red Devils 🔥🚨
+استعدوا يا وحوش 😈❤️
+
+من النهارده هيكون عندنا بطولتين بشكل دائم في جروب Red Devils 🏆🔥
+
+🏆 بطولة دوري أبطال أفريقيا
+🏆 بطولة كوبا أمريكا
+
+و كدا كدا دوري الأبطال موجود زي ما قولت في البوست اللي فات 😉🔥
+يعني منافسة × حماس × تحديات جامدة جدًا 💪😎
+
+كل واحد يجهز تشكيلته و يربط الأحزمة لأن اللي جاي تقيل 🔥🔥
+
+⚽ مين هيكسر الدنيا ؟
+⚽ مين هيبقى البطل ؟
+⚽ ومين هيشيل الكأس ؟ 🏆
+
+Red Devils دايمًا غير 😈❤️
+
+━━━━━━━━━━━━━━━━━━━━━━
+
+👑 Red Devils 👑
+من هنا… التاريخ بيتكتب ✍️
+ومن هنا… الأساطير بتبدأ 🩸🏆
+
+جاهزين لأقوى نظام بطولات هيقلب OSM كله؟ 😈🔥
+
+⚔️ كل موسم = 2 دوري أبطال أوروبا
+يعني مفيش وقت للراحة…
+كل ماتش حرب 💣
+كل بطولة إثبات قوة 💀
+وكل موسم هيصنع أسطورة جديدة 👑
+
+🔥 وكمان…
+بطولات جانبية خاصة هتنزل بين المواسم
+تحديات مجنونة + منافسات نار + إثارة بدون توقف ⚡🏆
+
+👑 وفي نهاية كل موسم: هيتم تتويج
+⭐ أفضل لاعب في الموسم ⭐
+والاسم هيتحفر في وصف الجروب
+كـ ملك رسمي للموسم 👑🔥
+
+هنا مفيش حظ…
+هنا العقل + التكتيك + الهيمنة 😤⚔️
+
+📢 لو أنت شايف نفسك الأفضل…
+انزل أثبت
+ولو خايف على تاريخك… متدخلش 😈🔥
+
+🚨 Red Devils 🚨
+مش مجرد جروب…
+دي ساحة لصناعة الأساطير 🏆🩸</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- JOIN SECTION -->
+<div class="join-section">
+  <p class="join-title">💀 عايز تدخل المملكة؟ 💀</p>
+  <p class="join-subtitle">تنورنا يا أسطورة... لو عندك الجرأة 😈🔥</p>
+  <a href="https://chat.whatsapp.com/GAtMiXcnXdC9PFLTBXnpHU" class="whatsapp-btn" target="_blank">
+    <span class="whatsapp-icon">💬</span>
+    انضم للمملكة الآن
+  </a>
+  <p style="margin-top: 20px; color: rgba(255,255,255,0.2); font-size: 13px;">😈 Red Devils · OSM Kingdom 😈</p>
+</div>
+
+</body>
+</html>
